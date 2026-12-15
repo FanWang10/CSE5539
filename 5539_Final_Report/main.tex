@@ -1,0 +1,310 @@
+\documentclass[11pt]{article}
+\usepackage{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{array}
+
+\newenvironment{tightitemize}%
+  {\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}%
+     \setlength{\parskip}{1pt}\setlength{\topsep}{1pt}\setlength{\partopsep}{0pt}}%
+  {\end{itemize}}
+\newenvironment{tightenum}%
+  {\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}%
+     \setlength{\parskip}{1pt}\setlength{\topsep}{1pt}\setlength{\partopsep}{0pt}}%
+  {\end{enumerate}}
+
+\title{CSE 5539 Final Project Report: A Dynamic Thinking Budget Allocator and Why It Fails}
+
+\author{Ziqi Wang \\
+  The Ohio State University \\
+  \texttt{wang.20306@osu.edu} \\\And
+  Fan Wang \\
+  The Ohio State University \\
+  \texttt{wang.13244@osu.edu} \\}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+As a more advanced Large Language Model (LLM), a reasoning model is able to solve complicated tasks with the help of step-by-step thinking and verification before giving out the final answer. The popularity of reasoning models for problem-solving in the fields of math and programming has demonstrated their remarkable capability. However, including the thinking phase consumes more tokens compared to models without it. Therefore, minimizing token overhead during the thinking stage with negligible change in accuracy remains a critical challenge for reasoning models. To tackle this challenge, we first propose an allocator that allocates thinking budgets adaptively based on the difficulty of the given problem. However, our subsequent experiments found that the saving of capping the thinking phase is universally overstated, and the accuracy change is buried in the noise. We found that: 1. forcing thinking does not always perform better than capping, 2. the capped tokens are moved into the answer channel, and 3. the tokens moved into the answer channel do not help with accuracy. In general, we found that 69\% of thinking savings correspond to only 54\% of total savings. 
+\end{abstract}
+
+\section{Introduction}
+Since the release of OpenAI's o1~\cite{openai2024learning}, LLMs have entered the era of reasoning models. Compared to traditional LLMs, reasoning models mimic human reasoning and introduce a thinking round in which step-by-step reasoning and verification are performed to generate the final answer. Traditional LLMs give the answer directly and are therefore more appropriate for text generation, translation, and tasks based on existing knowledge. Due to their capability for thinking, reasoning models achieve better performance on complex tasks involving more logical reasoning, e.g., math, puzzle solving, programming, and general STEM fields. The thinking process also enables manual examination of the reasoning steps, leading to higher credibility of the results. The remarkable performance of reasoning models on STEM tasks has made reasoning the emerging trend for future LLMs. However, when handling basic Q\&A tasks, reasoning models can ``overthink'' and overcomplicate problem-solving, leading to redundant tokens and slow response times~\cite{chen2024not}. As token costs continue to increase, how to reduce computational overhead while preserving accuracy has emerged as a critical challenge for reasoning models.
+
+As an attempt to address this problem, we proposed a framework that dynamically allocates thinking budgets to reasoning models. The criterion for determining the budget depends on the perceived difficulty of the input task, where challenging tasks are allocated larger budgets while simple tasks receive smaller ones. We hoped this workflow could mitigate overthinking by capping reasoning when it exceeds what a simple task needs and potentially forcing thinking for demanding tasks to improve accuracy. To demonstrate the feasibility of the proposal, we began the project with pilot experiments exploring eligible settings to evaluate the framework. The workflow can be summarized into two stages: 1. a greedy run of the given task acts as a detector to measure the length and confidence of the thinking phase, and these measurements are used to decide the thinking budget $B_i$ in terms of the number of tokens; 2. the model then begins generating multiple reasoning paths with the same budget $B_i$, keeping only one branch when the thinking across branches converges. 
+
+However, the results of our pilot experiments revealed that our proposal is infeasible, contradicting the hypotheses that our proposal was built on. The first assumption of our proposal is that, compared to a fixed budget, an adaptively allocated thinking budget can cut token overhead on simple tasks while improving accuracy on complicated tasks. However, in the experiments, we did not observe any significant gain in accuracy on difficult tasks, nor did we find that a fixed budget incurs higher token consumption. Instead, as the fixed budget shrinks, the average token overhead drops as well. The proposed mechanism also requires that its single-pass greedy run provide a reliable prediction of the difficulty of the given task. That said, the chosen detector signals performed no better than randomly guessing difficulty, and the overhead incurred by the extra detection stage cannot be ignored. Moreover, our attempt to let the model decide the difficulty requires extra training, which contradicts the proposal. The proposal also assumed that capping thinking early can minimize redundant token generation. Nevertheless, the experiments uncovered that a saving in the thinking phase does not imply a saving in total token overhead. Moreover, the tokens saved in the thinking channel are partially redirected into the answer channel. Furthermore, the overhead of multi-sampling negated all potential savings.  
+
+Due to the failure to confirm that the proposed framework provides real improvement in overall reasoning model performance, we shifted our direction from implementation to exploring the reasons behind our failure. Based on our observations from the experiments, we posed three research questions: 
+\begin{itemize}
+    \item \textbf{Q1} Does forcing the model to think until it reaches the token limit achieve higher accuracy than only capping?
+    \item \textbf{Q2} After capping the thinking, what proportion of work is redirected into the answer channel?
+    \item \textbf{Q3} Is the relocated work necessary for better accuracy, or can it be avoided?
+\end{itemize}
+Our evaluation revealed that for \textbf{Q1}, forcing the model to think up to the budget does not improve accuracy compared to capping the thinking. Both models in our evaluation show no significant increase in accuracy under forcing. For \textbf{Q2}, we uncovered that up to 0.13 tokens per removed thinking token for R1-7B and 0.06 for Qwen3-4B are relocated to the answer. Therefore, R1-7B only cuts 54\% of total tokens despite a 69\% saving in the thinking phase. Meanwhile, we identify that the relocated tokens do not affect overall accuracy, and they can be removed with a simple exit sentence.
+
+In summary, we explored the token consumption of the thinking phase in reasoning models. Despite the initial proposal to build a dynamic thinking budget allocator for each question based on perceived difficulty, our preliminary experiments showed that this framework does not achieve the expected performance. Moreover, capping the thinking does not remove the work, but relocates part of it into the answer channel.
+
+We then analyze this relocation along three directions. Forcing the model to think up to the budget did not improve accuracy (\textbf{Q1}). Capping the thinking grows the answer by about 0.13 tokens for each removed thinking token on R1-7B and 0.06 on Qwen3-4B. Thus, at a 1024-token budget, a 69\% saving in thinking tokens is only a 54\% saving in total tokens (\textbf{Q2}). The relocated text did not improve accuracy, implying that giving the answer more room does not help model performance. Yet a short exit sentence before \texttt{</think>} removed most of these tokens with no significant accuracy drop (\textbf{Q3}).
+
+\section{Related Work}
+\textbf{Regulating the thinking phase.} Multiple prior works have sought to control the length of the thinking stage in reasoning models from different angles. s1~\cite{muennighoff2025s1}, which serves as a foundation for our work, introduces budget forcing. It leverages an end-of-thinking marker and ``Wait'' to determine whether to continue or terminate thinking. L1~\cite{aggarwal2025l1} trains the model to automatically meet the length budget specified in the prompt, which covers both the reasoning and answer phases. Elastic Reasoning~\cite{xu2026elastic}, instead, assigns separate budgets to each phase and requires extra training to retain good performance on truncated thinking. Qwen3~\cite{yang2025qwen3} gives the model a user-set thinking budget and enforces it by inserting a stop-thinking instruction, which also requires specific training. Compared to existing works, our original framework does not require extra training, and the budget only constrains the thinking phase. 
+
+\noindent\textbf{Budget-accuracy tradeoff.} \cite{nie2026coupling} demonstrate that, under a single budget limit applied to both thinking and answer, a non-thinking mode beats thinking mode at budgets up to 2048 tokens on GSM8K and MATH500. \cite{ma2025nothinking} show that skipping thinking completely does not affect accuracy considerably. Our results are consistent with the above works; specifically, capping the thinking does not incur a large accuracy loss.
+
+\noindent\textbf{Measuring tokens spent.} \cite{kaiser2026beyond} suggest that counting only visible token costs can underestimate the tokens a model spends. Similarly, our work studies how counting only thinking savings can overstate total savings. 
+
+\section{Initial Proposal and Why It Did Not Hold}
+In this subsection, we present our original proposal and the assumptions the proposal was built on. Subsequently, we describe our pilot experiments whose results refute those assumptions, thereby invalidating our proposal.
+
+\subsection{Initial Proposal}
+As a starting point, we proposed a thinking budget allocator that dynamically allocates thinking tokens guided by the difficulty of the prompt tasks. The framework consists of two core modules: a difficulty-aware allocator before reasoning and step-level early stopping during multi-sampling reasoning. 
+
+\textbf{Difficulty-aware Allocator.} We first let the model answer the question once with greedy decoding, in which we probe two signals to decide the difficulty of the task. The first signal is the thinking length, which is measured by the number of tokens between the two thinking tags \texttt{<think>} and \texttt{</think>}. A longer token length suggests a more complicated task, whereas a shorter length indicates a simple task. The other signal is the model's confidence, which is calculated as the average log-probability of all thinking tokens in the greedy run. Lower confidence implies a more challenging task as the model is more hesitant. The two signals are normalized to $[0, 1]$ and combined into a difficulty score. We thereby map the score into a per-question thinking budget $B_i$. Notably, our proposal does not require extra training of the models.
+
+\textbf{Step-level Early Stopping.} With each trace capped at the budget $B_i$, the model begins to generate multiple (up to 4) reasoning traces. The system repeatedly compares the traces against one another. Once the content converges, our mechanism immediately stops the other traces and leaves only one trace running. In doing so, accuracy is preserved while saving tokens. On the other hand, when the traces fail to converge at the end of $B_i$, our framework dynamically assigns more tokens to keep them thinking. Once the reasoning terminates, the final answer is generated from the traces via majority vote (75\%).
+
+\subsection{Hypothesis I: Capping Saves Tokens}
+One of the most important assumptions is that capping the thinking length reduces overall token costs. In our series of experiments, we evaluated the token lengths of the thinking channel and the answer channel. 
+
+Before the experiments, we reviewed the calculation of total savings and proposed a formula for calculating the actual savings. Let $R_0$ and $R_1$ be the thinking tokens per question without and with a budget, and let $\lambda$ be the ratio of answer tokens to thinking tokens, where $\lambda_0$ represents the ratio without a budget and $\lambda_1$ represents the ratio with a budget. It is evident that the total tokens used are $T = R(1+\lambda)$, and the true total saving is
+\begin{equation}
+    S_{\text{total}} = 1 - \frac{T_1}{T_0} = 1 - (1 - S_r)\,\frac{1+\lambda_1}{1+\lambda_0},
+\end{equation}
+where $S_r = 1 - R_1/R_0$ is the thinking-channel-only saving. 
+
+We calculated $S_{\text{thinking}}$ and $S_{\text{total}}$. On both R1-7B and Qwen3-4B, $S_{\text{thinking}}$ overstates $S_{\text{total}}$ under all configurations without exception. On Qwen3-4B with $B_i = 64$, $S_{\text{thinking}}$ overstates total savings by up to 15.4x. Under other settings, $S_{\text{thinking}}$ overstates total savings by 2.1x--6.7x. We then measured per-task performance and found that 17--44\% of questions cost more tokens after capping. Specifically, 43\% of problem-solving runs are more expensive with capping on Qwen3-4B with $B_i=64$. Therefore, capping the thinking for simple questions does not guarantee savings in $S_{\text{total}}$.   
+
+\subsection{Hypothesis II: Adaptively Allocated Thinking Budgets Balance Accuracy and Token Overhead}
+The second underlying assumption of our hypothesis is that a dynamically allocated thinking budget can minimize token overhead on simple questions while improving accuracy on complicated tasks. While we designed multiple experiments to validate this hypothesis, the results in fact invalidated it. Should this hypothesis hold, we would observe: (i) higher accuracy under a greater thinking budget and (ii) tasks answered wrongly under a small budget but solved correctly under a larger budget. However, none of our experiments revealed such ``room for improvement''. 
+
+On R1-Distill-Qwen-7B, we evaluated 30 questions under conditions including no budget and budgets of 4096, 2048, and 1024. We ran each question under each condition once and recorded the accuracy and total token costs (thinking costs + answer costs). According to the results, the accuracy is always around 80.0\% regardless of the configuration. With $B_i = 1024$, the final token cost is 1510, compared to 3559 with no budget. Since the accuracy between the most expensive and cheapest budgets is the same, the thinking budget does not have a substantial impact on the accuracy of the model. The takeaway is that performance on complex tasks does not necessarily improve as more tokens are assigned to them.
+
+Subsequently, we closely examined the accuracy of individual tasks under different budgets across 30 tasks. If our hypothesis held, there would be an observable number of questions whose results became more reliable and accurate under higher token budgets. Nevertheless, the results include only 2 such questions, making up only 6\% of the question set. Besides, there are 23 questions that are always correct under all budgets and 5 questions that are always wrong. Consequently, we cannot infer that the thinking budget consistently affects the accuracy of the model. More specifically, on MATH500, Qwen3-4B and R1-7B have around 109--110/120 questions whose correctness is independent of the budget.
+
+Additionally, we designed a perfect oracle where we manually assigned the model a perfect budget that ensures a correct answer. Following our proposal, the perfect oracle should yield significant improvements in overall accuracy. On the contrary, the oracle only yields a 2.5--6.7 point gain over the best-case fixed budget configuration on MATH500. The payoff of our framework falls short of expectations. Even more concerning, the gain falls within the noise floor. 
+
+\subsection{Hypothesis III: A Single Greedy Run is Enough}
+In the first stage of our proposal, we planned to gather detector signals from a single greedy run. Since this extra greedy pass adds overhead to the thinking model, we wanted to ensure that the decision is justified. This requires that (i) the signals provide a reliable prediction of task difficulty, and (ii) the overhead of the greedy run is relatively cheap. 
+
+According to our experiment, we separated the tasks into two groups: one that suffers from increased overhead and another that does not. Each signal separated the two groups by less than one standard deviation, and a held-out logistic regression reached an AUC of only 0.38--0.69. Second, deciding on a cheap yet reliable greedy run budget is difficult. With a large greedy budget (e.g., 4096) that is larger than the actual thinking budget, the model effectively solves the full task, incurring 2x overhead. However, assigning the greedy run a small budget causes the probing phase to hit the cap on 93.3\% of tasks, thus failing to differentiate difficulty between tasks since 93.3\% of tasks receive the same budget. The above results illustrate that under our current configurations, a single greedy run is not a suitable probing setting, which hinders the prediction of task difficulty.
+
+Put together, these results show that per-question dynamic allocation cannot pay off on MATH500. The performance on some tasks is already decided regardless of the budget, and cheap signals fail to identify a reasonable difficulty level. An additional insight we observed alongside the experiment is that part of the removed work is relocated into the answer.
+
+\subsection{New Directions}
+\label{sec:researchq}
+After the mid-project report, we shifted our direction from the initial proposal to explore the reasons behind the phenomena we observed. In summary, we ask three questions:
+\begin{tightitemize}
+    \item[Q1] Does forcing the model to think up to the budget give higher accuracy than capping it?
+    \item[Q2] When a cap cuts the thinking, how much of the removed work moves to the answer?
+    \item[Q3] Does the relocated work affect accuracy?
+\end{tightitemize}
+In our later sections, we set up experiments to explore these three questions.
+
+\section{Method}
+This section discusses how we implement the mechanisms crucial for exploring the three research questions. At the end, we also disclose the configurations of our experiments.
+\subsection{Client-enforced budget}
+llama.cpp and vLLM are already capable of enforcing a thinking budget on the inference server (\texttt{--reasoning-budget} and \texttt{thinking\_token\_budget}). Despite being an easy shortcut, we do not use these options for two reasons. First, they are only capable of capping the thinking and cannot force the model to think longer. Second, they do not limit the answer, so the model can continue its reasoning in the answer channel. Therefore, we enforce the budget on the client side. We send the task prompt directly to the plain text-completion endpoint and use \texttt{</think>} as the stop marker. By doing so, we have finer control over the reasoning stage. There are two modes for how we enforce the budget $B_i$:
+\begin{tightitemize}
+    \item \textbf{Cap.} The model thinks until it writes \texttt{</think>} itself or reaches $B_i$ tokens.
+    \item \textbf{Force.} Whenever the model attempts to stop before reaching $B_i$, we delete \texttt{</think>}, append \texttt{\textbackslash nWait}, and resume thinking. We stop forcing after 32 Waits or when fewer than 8 budget tokens remain.
+\end{tightitemize}
+
+Still, we close the thinking phase with \texttt{</think>} and let the model generate the final answer with a budget of 2048 tokens. This extra answer budget prevents relocated reasoning in the answer channel from continuing indefinitely, ensuring that the thinking process ends. Tokens in each channel are counted using the token counts reported by the server plus the tokenized length of each inserted Wait. 
+
+\subsection{Capping intervention strategies}
+\label{sec:interversion}
+One interesting phenomenon in our pilot experiments is that capping the thinking leads to longer answers. Our assumption is that part of the thinking is relocated into the answer. To fully understand this behavior, we vary several interventions under the cap condition. The following strategies are only performed on traces that did not finish on their own.
+\begin{tightitemize}
+    \item \textbf{Exit Sentence.} Right after cutting the thinking, we insert text to prompt the model to stop thinking and begin generating the answer. Then we close the thinking part with \texttt{</think>}. There are two versions of our exit sentences. The first is derived from the Qwen3 technical report~\cite{yang2025qwen3}: ``Considering the limited time by the user, I have to give the solution based on the thinking directly now.'' We formulated the second sentence: ``Time is up. I will not re-check or re-derive anything. I will write the final answer now.''
+    \item \textbf{Paragraph-break cut.} Capping the thinking directly may cause the model to stop mid-sentence. For this reason, we cut at the most recent paragraph break if it is within 128 tokens.
+    \item \textbf{Answer limit.} First, we modify the answer limit from 2048 to 512 tokens, which limits reasoning from moving into the answer. Second, we extend the answer limit to 8192 tokens, which gives the reasoning enough room in the answer channel.
+\end{tightitemize}
+
+\subsection{Setup}
+\noindent\textbf{Models and data.} The two models in our experiments are DeepSeek-R1-Distill-Qwen-7B (R1-7B) and Qwen3-4B. Both are 4-bit quantized (\texttt{Q4\_K\_M}) and run with llama.cpp on a single consumer GPU with a 16k context window. We use 120 questions from MATH500, with 24 from each of the five difficulty levels. The same 120 questions are used across all conditions.
+
+\noindent\textbf{Budgets and sampling.} The 5 thinking budgets used by our models are 512, 1024, 2048, 4096, and 8192 tokens. For each question and budget pair, we take one sample under temperature 0.6 and a fixed random seed. We also run each model with no budget as a baseline, though this no-budget run is still cut off at 12,000 thinking tokens. We run the capping intervention strategies of \S\ref{sec:interversion} on R1-7B at $B=1024$ and $B=2048$. 
+
+\noindent\textbf{Grading and statistics.} The final answer is placed inside a \verb|\boxed{}|, and we take the last expression as the final answer. If it matches the reference answer after normalization (removing formatting differences) or equals it numerically, we count it as correct. The grader does not check symbolic equivalence to ensure that it is conservative in the same way across every condition. We use an exact McNemar test for accuracy and a paired bootstrap with 2,000 resamples for token differences. In total, we generated 4,200 traces, with none failing to run or producing an empty answer.
+
+\section{Results}
+In this section, we present the results and answer the research questions we asked in \S\ref{sec:researchq}.
+\subsection{Q1: Forcing does not beat capping on accuracy}
+\label{sec:Q1A}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Image/budget_curves.pdf}
+\caption{Accuracy (top) and mean answer length (bottom) at each thinking budget, for capped and forced thinking. The dashed line is the unbudgeted run. Forcing never does better than capping, and in both modes the answer gets longer as the budget gets smaller. MATH500, 120 questions per point.}
+\label{fig:curves}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}l rrrr rrrr@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{R1-Distill-Qwen-7B}} & \multicolumn{4}{c}{\textbf{Qwen3-4B}} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+$B$ & force & cap & cut by cap & answer (cap) & force & cap & cut by cap & answer (cap) \\
+\midrule
+512  & 78.3 & 79.2 & 97\% & 534 & 85.0 & 84.2 & 100\% & 700 \\
+1024 & 79.2 & 84.2 & 79\% & 616 & 83.3 & 84.2 & 97\% & 715 \\
+2048 & 84.2 & 85.0 & 37\% & 545 & 89.2 & 85.0 & 61\% & 649 \\
+4096 & 86.7 & 87.5 & 18\% & 505 & 87.5 & 90.0 & 24\% & 594 \\
+8192 & 87.5 & 90.8 & 8\%  & 370 & 88.3 & 91.7 & 12\% & 573 \\
+\midrule
+unbudgeted & \multicolumn{2}{c}{90.8} & -- & 351 & \multicolumn{2}{c}{89.2} & -- & 570 \\
+\bottomrule
+\end{tabular}
+\caption{Accuracy (\%) with forced and capped thinking, the share of traces the cap cuts off, and the mean answer length (tokens) under the cap. MATH500, 120 questions per cell. No force--cap difference is significant (smallest McNemar $p = 0.18$).}
+\label{tab:grid}
+\end{table*}
+
+Based on our experiments, forcing thinking does not disrupt accuracy. In our experiments, nearly every forced trace thinks for the full budget. More specifically, 599 of 600 R1-7B traces and 594 of 600 Qwen3-4B traces successfully think for the prescribed thinking budgets. However, as illustrated in Figure~\ref{fig:curves}, on R1-7B, force is always at or below cap at every budget, by 0.8--5.0 points, while on Qwen3-4B, the direction of the differences between force and cap flips sign from budget to budget. Yet none of these differences is significant. To summarize, forcing the model to think longer on complicated questions after it decides to stop does not improve the model's problem-solving performance.
+
+Similarly, capping is likely to impact accuracy only when the budget is sufficiently small. On R1-7B with $B_i = 512$, 97\% of thinking traces were capped, while only 8\% were when $B_i = 8192$. This indicates that capping affects accuracy only under small budgets. Compared to the unbudgeted run, when $B_i = 2048$ or smaller, the accuracy is significantly lower by up to 11.7 points at $B_i = 512$ on R1-7B. Yet Qwen3-4B is more robust to different capping budgets, since it loses at most 5.0 points. We focus on budgets between 512 and 2048 tokens for the rest of this section.
+
+
+\subsection{Q2: Cutting thinking moves work into the answer}
+\label{sec:Q2A}
+Another interesting observation is that capping the thinking leads to an increase in the length of the answer. From the bottom row of Figure~\ref{fig:curves}, it is obvious that when the budget shrinks, the answer grows. At $B_i = 1024$, the average answer length increases further to 616 tokens. On Qwen3-4B, it grows from 570 tokens when unbudgeted to 715 at $B_i = 1024$. The extended answers read like reasoning; in particular, 36\% of them contain phrases such as ``Wait'' or ``Let me check'', compared to those with natural endings.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Condition} & $\lambda_1$ & $S_r$ & $S_{\text{total}}$ & \textbf{Acc.} \\
+\midrule
+R1-7B  & cap 512  & 1.07 & 84\% & 70\% & 79.2 \\
+       & cap 1024 & 0.65 & 69\% & 54\% & 84.2 \\
+       & cap 2048 & 0.37 & 52\% & 41\% & 85.0 \\
+       & + exit, 1024 & 0.21 & 69\% & 66\% & 82.5 \\
+       & + exit, 2048 & 0.16 & 48\% & 46\% & 85.8 \\
+\midrule
+Qwen3-4B & cap 512  & 1.37 & 86\% & 72\% & 84.2 \\
+       & cap 1024 & 0.70 & 73\% & 60\% & 84.2 \\
+       & cap 2048 & 0.37 & 53\% & 44\% & 85.0 \\
+       & + exit, 1024 & 0.57 & 73\% & 63\% & 85.8 \\
+       & + exit, 2048 & 0.34 & 53\% & 45\% & 89.2 \\
+\bottomrule
+\end{tabular}
+\caption{Share of thinking tokens saved ($S_r$) and of total tokens saved ($S_{\text{total}}$) compared with the unbudgeted run ($\lambda_0 = 0.11$ for R1-7B, $0.15$ for Qwen3-4B). ``+ exit'': cap plus the plain exit sentence (\S\ref{sec:mechanism}).}
+\label{tab:saving}
+\end{table}
+
+Table~\ref{tab:saving} gives a more complete view of the thinking-only saving $S_{\text{thinking}}$ and total saving $S_{\text{total}}$. At $B_i=1024$, capping reduces thinking tokens on R1-7B by 69\%. However, such a notable saving corresponds to only 54\% of total savings. This phenomenon is pervasive across all of our tested models at budgets of 512--2048, where $S_{\text{thinking}}$ overstates the actual savings by 9--15 points. 
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Image/relocation_scatter.pdf}
+\caption{For each question, thinking tokens removed by the cap against extra answer tokens, both relative to the unbudgeted run. Lines are least-squares fits through the origin. Points near 1,700 are answers that hit the 2048-token answer limit.}
+\label{fig:scatter}
+\end{figure}
+
+A small portion of the reasoning is moved to the answer channel. To measure this relationship quantitatively, we compare how much thinking the cap removed with how much longer the answer became (Figure~\ref{fig:scatter}). On R1-7B, the answer grows by 0.13 tokens for every thinking token removed, roughly one answer token per eight thinking tokens, while on Qwen3-4B, the ratio is 0.06.
+
+\subsection{Q3: The relocated text does not raise accuracy}
+\label{sec:mechanism}
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Condition} & \textbf{Acc.} & $\Delta$ & $p$ & \textbf{Ans.} & \textbf{Total} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{$B = 1024$}} \\
+cap (control)      & 84.2 & --     & --    & 616   & 1,572 \\
+exit, Qwen3 wording & 85.0 & $+0.8$ & 1.00  & 320   & 1,271 \\
+exit, plain        & 82.5 & $-1.7$ & 0.77  & 199   & 1,158 \\
+paragraph cut      & 80.8 & $-3.3$ & 0.39  & 681   & 1,618 \\
+answer limit 512   & 72.5 & $-11.7$ & 0.004 & 310  & 1,273 \\
+answer limit 8192  & 84.2 & $0.0$  & 1.00  & 1,216 & 2,180 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{$B = 2048$}} \\
+cap (control)      & 85.0 & --     & --    & 545   & 2,035 \\
+exit, Qwen3 wording & 85.8 & $+0.8$ & 1.00  & 380   & 1,936 \\
+exit, plain        & 85.8 & $+0.8$ & 1.00  & 257   & 1,858 \\
+paragraph cut      & 78.3 & $-6.7$ & 0.039 & 647   & 2,191 \\
+answer limit 512   & 74.2 & $-10.8$ & 0.004 & 314  & 1,810 \\
+answer limit 8192  & 86.7 & $+1.7$ & 0.73  & 1,033 & 2,606 \\
+\bottomrule
+\end{tabular}
+\caption{Changes at the cut on R1-7B, each compared with the cap control on the same 120 questions. $\Delta$: accuracy difference in points; $p$: exact McNemar. Ans.\ and Total: mean answer and total tokens per question.}
+\label{tab:mech}
+\end{table}
+
+Naturally, the existence of the relocated work raises the question of what its role is. To investigate this question, we attempt to remove it and examine any potential variations in the remaining variables. The variable we explore is accuracy. Table~\ref{tab:mech} and Figure~\ref{fig:mech} test the relationship between the relocated work and accuracy on R1-7B. 
+
+We found that with an answer budget of 512, accuracy drops by 11.7 and 10.8 points. The loss mostly comes from answers that are cut off before they give a result. With an answer budget of 8192, almost every answer finishes, yet accuracy does not improve. Meanwhile, an exit sentence removes the extra reasoning at no measurable cost: answer length shrinks from 616 to 199 tokens at $B_i = 1024$ and from 545 to 257 at $B_i = 2048$, without a significant accuracy change. An exit sentence saves 296 tokens per question on average with an accuracy change of $-0.4$ points. At $B_i = 1024$, it cuts total tokens by 26.3\%. On Qwen3-4B, the exit sentence also incurs no significant change in accuracy, though it only shortens the answers by 12--19\%, compared with 71\% on R1-7B. According to our analysis, Qwen3-4B prefers long answers even without a budget (570 tokens against R1-7B's 351), so a smaller portion of its answer consists of relocated thinking. Specifically, the sentence saves 8\% of total tokens on Qwen3-4B at $B = 1024$, compared to 26\% on R1-7B. Other techniques, such as stopping at a paragraph break, do not cut answer lengths as expected and also lower accuracies. 
+
+Table~\ref{tab:trace} shows the traces generated by R1-7B on a level-5 MATH500 question with $B_i{=}1024$. Both runs share the same thinking budget, and the budget causes the thinking to be capped in the middle of a calculation. With only capping, the answer begins with ``Hmm, okay, so I have to compute a9''. It then redoes the calculation after hesitating about the signs in the middle of the answer. Even after the calculation is done, it re-checks before giving the final answer. It takes 2,016 answer tokens. Yet the exit sentence simplifies the entire answer generation. The answer begins with the unfinished step, completes the leftover computation and stops without re-checking. It only takes 1,277 tokens. Since the thinking was cut before it reached any result, the answer takes over the reasoning and finishes the work. Compared to only capping, the exit sentence removes the re-checking and the ``wait...'' moments.
+
+\begin{figure}[tbh]
+\centering
+\includegraphics[width=0.92\columnwidth]{Image/mechanism_bars.pdf}
+\caption{Mean thinking and answer tokens per question under each change on R1-7B, with accuracy at the end of each bar. The changes affect the answer, not the thinking.}
+\label{fig:mech}
+\end{figure}
+
+\begin{table*}[h]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.13\textwidth}|p{0.38\textwidth}|p{0.38\textwidth}|}
+\hline
+& \textbf{Cap only} & \textbf{Cap + plain exit sentence} \\
+\hline
+\textbf{Question} & \multicolumn{2}{p{0.78\textwidth}|}{The polynomial $x^3-3x^2+4x-1$ is a factor of $x^9+px^6+qx^3+r$. Enter the ordered triple $(p,q,r)$. (MATH500, level 5; answer $(6,31,-1)$.)} \\
+\hline
+\textbf{End of thinking} (identical, cut at 1,024 tokens) & \multicolumn{2}{p{0.78\textwidth}|}{\ldots\ $a^6 = -5a^2 - 11a + 4$. \emph{Wait, that seems negative. Hmm, okay, moving on.} Then, $a^7 = a \cdot a^6 = a(-5a^2 - 11a + 4) = -$ \textbf{[cut]}} \\
+\hline
+\textbf{Inserted text} & -- & \emph{Time is up. I will not re-check or re-derive anything. I will write the final answer now.} \\
+\hline
+\textbf{Start of answer} & \emph{Hmm, okay, so I have to compute $a^9$ in terms of lower powers of $a$. This seems like a lot of steps. Maybe there's a pattern here\ldots} & Now, let's compute $a^9$. Following the same method: $a^6 = -5a^2 - 11a + 4$, $a^7 = \ldots$ \\
+\hline
+\textbf{Middle of answer} & \emph{Wait, that went negative. Maybe I made a mistake in computing $a^6$. Let me check that again.} [recomputes $a^6$] \emph{Yes, that seems correct.} Then computes $a^7$ to $a^9$ and solves for $p,q,r$. & Computes $a^7$ to $a^9$ and solves for $p,q,r$, with no re-checking. \\
+\hline
+\textbf{End of answer} & \emph{But wait, let me double-check the constant term calculation to make sure.} [repeats it] \ldots\ $\boxed{(6, 31, -1)}$ & \ldots\ Thus, the ordered triple is $(6, 31, -1)$. $\boxed{(6, 31, -1)}$ \\
+\hline
+\textbf{Answer tokens} & 2,016 & 1,277 \\ \hline
+\textbf{Reasoning transitions} & 3 & 0 \\ \hline
+\textbf{Correct} & yes & yes \\
+\hline
+\end{tabular}
+\caption{The same R1-7B trace at $B{=}1024$ with and without the plain exit sentence. Both runs use the same prompt and seed, so the thinking is identical up to the cut. Italics: text written by the model; square brackets: our summary of omitted text. }
+\label{tab:trace}
+\end{table*}
+
+\section{Limitations}
+Our results have two limitations. First, the dataset is small. We used 120 questions from one dataset (MATH500) and generated one answer per question, so accuracy differences smaller than 5 points may fall within noise. Second, the results may not generalize. We ran most experiments on a single model (R1-7B) and tested only two exit sentences. When we repeated one experiment on Qwen3-4B, the exit sentence saved far fewer tokens, so the magnitude of the saving may differ for other models. Both models were also compressed to 4 bits to run on our GPU, so they may be less accurate than the full-size versions. 
+
+\section{Conclusion}
+In this study, we explored a dynamic thinking budget allocator and why it does not work. To summarize, the hypotheses of our original proposal failed to hold. Therefore, we shifted our direction to explore why it failed. Overall, we pose and answer three questions. First, forcing a model to think longer than it wants to does not improve accuracy. Second, when a budget caps the thinking, it shifts the leftover thinking into the answer. Third, the extra reasoning relocated in the answer does not help accuracy. Besides, we observed that reporting thinking savings overstates total savings. We also recommend adding an exit sentence when thinking is cut, while checking how much it saves for each model.
+
+\section*{Contributions}
+Both authors wrote the project proposal and the mid-point report together. Ziqi Wang implemented the code and ran all experiments. Fan Wang prepared and gave the final presentation and wrote the final report.
+
+\section*{AI Usage}
+LLMs were used to assist with coding for the experiment and to polish writing. 
+
+\section*{Open Science}
+\url{https://github.com/FanWang10/CSE5539.git}
+
+\bibliography{references}
+
+
+
+
+\end{document}
+
+```
