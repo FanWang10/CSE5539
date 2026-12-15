@@ -1,0 +1,37 @@
+{
+  "mode": "fixed",
+  "model": "r1-distill-7b-q6k",
+  "dataset": "math500",
+  "started_at": "2026-10-01T14:20:34.693034+00:00",
+  "args": {
+    "model": "r1-distill-7b-q6k",
+    "dataset": "math500",
+    "limit": 30,
+    "budgets": "128,256,384,512",
+    "no_stratify": false,
+    "temperature": 0.6,
+    "max_tokens": 16384,
+    "answer_cap": 40000,
+    "timeout": 1800,
+    "seed": 5539,
+    "output": "C:\\Users\\WANGZ\\Documents\\GitHub\\CSE5539\\results\\20261001-142034_fixed_r1-distill-7b-q6k_math500",
+    "no_logprobs": false,
+    "system_prompt": null
+  },
+  "model_spec": {
+    "gguf": "unsloth/deepseek-r1-distill-qwen-7b-gguf/DeepSeek-R1-Distill-Qwen-7B-Q6_K.gguf",
+    "family": "DeepSeek-R1-Distill-Qwen",
+    "params": "7B",
+    "role": "primary",
+    "ctx": "16384",
+    "kv": "f16",
+    "vram_mb": "None",
+    "tok_per_s": "None",
+    "port": "1250",
+    "verified": "False",
+    "note": "measure with scripts/fit_models.py before trusting VRAM or speed",
+    "key": "r1-distill-7b-q6k",
+    "path": "C:\\Users\\WANGZ\\.lmstudio\\models\\unsloth\\deepseek-r1-distill-qwen-7b-gguf\\DeepSeek-R1-Distill-Qwen-7B-Q6_K.gguf"
+  },
+  "note": "Budget-floor sweep: extends the fixed grid below the allocator's 512 floor to locate the break-even point where accuracy actually degrades."
+}

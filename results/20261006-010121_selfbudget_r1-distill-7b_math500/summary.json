@@ -1,0 +1,43 @@
+{
+  "config": {
+    "mode": "selfbudget",
+    "model": "r1-distill-7b",
+    "dataset": "math500",
+    "questions": 20,
+    "samples": 4,
+    "ablate": "full",
+    "probe_budget": 4096
+  },
+  "elapsed_seconds": 575.0,
+  "overall": {
+    "n": 4,
+    "errors": 0,
+    "accuracy": 0.75,
+    "mean_traces": 1,
+    "mean_completion_tokens": 1645.25,
+    "mean_tokens_per_trace": 1645.25,
+    "mean_reasoning_tokens": 1244.25,
+    "mean_content_tokens": 394.5,
+    "mean_seconds": 16.28,
+    "answered_rate": 1,
+    "length_finish_rate": 0,
+    "answer_cap_rate": 0,
+    "early_stop_rate": null,
+    "correct_mean_tokens": 1335.6666666666667,
+    "incorrect_mean_tokens": 2574,
+    "by_level": {
+      "1": {
+        "n": 2,
+        "accuracy": 1,
+        "mean_completion_tokens": 1706.5,
+        "mean_reasoning_tokens": 1251
+      },
+      "3": {
+        "n": 2,
+        "accuracy": 0.5,
+        "mean_completion_tokens": 1584,
+        "mean_reasoning_tokens": 1237.5
+      }
+    }
+  }
+}

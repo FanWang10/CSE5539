@@ -1,0 +1,29 @@
+{
+  "config": {
+    "mode": "sc",
+    "model": "qwen3-4b",
+    "dataset": "aime_combined",
+    "questions": 60,
+    "samples": 4,
+    "ablate": "full",
+    "probe_budget": 4096
+  },
+  "elapsed_seconds": 2375.3,
+  "overall": {
+    "n": 60,
+    "errors": 0,
+    "accuracy": 0.6,
+    "mean_traces": 4,
+    "mean_completion_tokens": 41557.13333333333,
+    "mean_tokens_per_trace": 10389.283333333333,
+    "mean_reasoning_tokens": 8319.333333333334,
+    "mean_content_tokens": 33210.61666666667,
+    "mean_seconds": 108.63016666666667,
+    "answered_rate": 1,
+    "length_finish_rate": 0.21666666666666667,
+    "answer_cap_rate": 0.08333333333333333,
+    "early_stop_rate": null,
+    "correct_mean_tokens": 36515.416666666664,
+    "incorrect_mean_tokens": 49119.708333333336
+  }
+}

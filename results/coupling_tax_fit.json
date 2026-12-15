@@ -1,0 +1,58 @@
+{
+  "model": "r1-distill-7b",
+  "dataset": "math500",
+  "reference_n": 120,
+  "baseline_accuracy": 0.8583333333333333,
+  "fits": [
+    {
+      "budget": 128,
+      "F_L": 0.9916666666666667,
+      "measured": 0.84,
+      "predicted": 0.8369863013698631,
+      "alpha_c": 0.8356164383561644,
+      "alpha_t": 1,
+      "n_cut": 146,
+      "n_fin": 4
+    },
+    {
+      "budget": 256,
+      "F_L": 0.95,
+      "measured": 0.8333333333333334,
+      "predicted": 0.8327464788732395,
+      "alpha_c": 0.823943661971831,
+      "alpha_t": 1,
+      "n_cut": 142,
+      "n_fin": 8
+    },
+    {
+      "budget": 384,
+      "F_L": 0.95,
+      "measured": 0.8333333333333334,
+      "predicted": 0.8240740740740741,
+      "alpha_c": 0.8148148148148148,
+      "alpha_t": 1,
+      "n_cut": 27,
+      "n_fin": 3
+    },
+    {
+      "budget": 512,
+      "F_L": 0.95,
+      "measured": 0.8533333333333334,
+      "predicted": 0.85177304964539,
+      "alpha_c": 0.8439716312056738,
+      "alpha_t": 1,
+      "n_cut": 141,
+      "n_fin": 9
+    },
+    {
+      "budget": 768,
+      "F_L": 0.9166666666666666,
+      "measured": 0.9,
+      "predicted": 0.89,
+      "alpha_c": 0.88,
+      "alpha_t": 1,
+      "n_cut": 25,
+      "n_fin": 5
+    }
+  ]
+}

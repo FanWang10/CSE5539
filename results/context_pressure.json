@@ -1,0 +1,16 @@
+{
+  "math500": {
+    "n": 328,
+    "cut_off": 3,
+    "share": 0.009146341463414634,
+    "mean_reasoning": 2250.515243902439,
+    "max_reasoning": 20449
+  },
+  "aime2024": {
+    "n": 11,
+    "cut_off": 3,
+    "share": 0.2727272727272727,
+    "mean_reasoning": 8998.454545454546,
+    "max_reasoning": 16296
+  }
+}

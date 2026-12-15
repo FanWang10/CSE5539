@@ -1,0 +1,10 @@
+{
+  "base_url": "http://localhost:1234/v1",
+  "model": "qwen2.5-math-7b-instruct",
+  "datasets": ["gsm8k", "math500"],
+  "samples_per_dataset": 20,
+  "sample_seed": 5539,
+  "request_timeout_seconds": 180,
+  "system_prompt": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "generation_overrides": {}
+}

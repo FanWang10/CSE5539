@@ -1,0 +1,34 @@
+{
+  "model": "r1-distill-7b",
+  "dataset": "aime2024",
+  "runs": [
+    "20261001-042537_fixed_r1-distill-7b_aime2024"
+  ],
+  "budgets": [
+    1024,
+    2048,
+    4096
+  ],
+  "n_shared": 30,
+  "fixed": {
+    "1024": [
+      0.4,
+      9554.066666666668
+    ],
+    "2048": [
+      0.5,
+      8752.1
+    ],
+    "4096": [
+      0.4,
+      9552.633333333333
+    ]
+  },
+  "best_accuracy": 0.5,
+  "cheapest_best_budget": 2048,
+  "baseline_tok_per_query": 8752.1,
+  "accuracy_ceiling": 0.6333333333333333,
+  "cheapest_working_cost": 8781.666666666666,
+  "saving_fraction": -0.003378236842205379,
+  "never_solved": 11
+}

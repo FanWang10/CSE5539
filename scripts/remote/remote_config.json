@@ -1,0 +1,9 @@
+{
+  "_comment": "Written by scripts/reasoning_client.py RemoteLlamaServer.start(); see that class for the authoritative field list.",
+  "model": "C:\\Users\\taco\\.lmstudio\\models\\lmstudio-community\\DeepSeek-R1-0528-Qwen3-8B-GGUF\\DeepSeek-R1-0528-Qwen3-8B-Q3_K_L.gguf",
+  "alias": "r1-0528-qwen3-8b",
+  "ctx": 16384,
+  "kv": "f16",
+  "port": 1236,
+  "budget": -1
+}

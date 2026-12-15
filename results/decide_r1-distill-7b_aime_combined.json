@@ -1,0 +1,17 @@
+{
+  "model": "r1-distill-7b",
+  "dataset": "aime_combined",
+  "n_unbudgeted": 120,
+  "base_accuracy": 0.44166666666666665,
+  "F_L": {
+    "128": 1.0,
+    "256": 1.0,
+    "512": 1.0,
+    "1024": 0.9916666666666667,
+    "2048": 0.975,
+    "4096": 0.8333333333333334
+  },
+  "tail_saturated": true,
+  "headroom": 0.08333333333333331,
+  "probe_payable": true
+}

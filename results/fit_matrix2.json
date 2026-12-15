@@ -1,0 +1,58 @@
+[
+  {
+    "label": "8B Q3 4k fp16",
+    "ctx": 4096,
+    "kv": "f16/f16",
+    "gpu_layers": 99,
+    "vram_mb": 9438,
+    "free_ram_gb": 12.2
+  },
+  {
+    "label": "8B Q3 8k q8_0",
+    "ctx": 8192,
+    "kv": "q8_0/q8_0",
+    "gpu_layers": 99,
+    "vram_mb": 9487,
+    "free_ram_gb": 11.4
+  },
+  {
+    "label": "8B Q3 12k q8_0",
+    "ctx": 12288,
+    "kv": "q8_0/q8_0",
+    "gpu_layers": 99,
+    "vram_mb": 9775,
+    "free_ram_gb": 11.2
+  },
+  {
+    "label": "8B Q3 16k q4_0",
+    "ctx": 16384,
+    "kv": "q4_0/q4_0",
+    "gpu_layers": 99,
+    "vram_mb": 9569,
+    "free_ram_gb": 11.1
+  },
+  {
+    "label": "Qwen3-8B Q4 8k fp16",
+    "ctx": 8192,
+    "kv": "f16/f16",
+    "gpu_layers": 99,
+    "vram_mb": 10609,
+    "free_ram_gb": 9.9
+  },
+  {
+    "label": "Qwen3-8B Q4 16k q8_0",
+    "ctx": 16384,
+    "kv": "q8_0/q8_0",
+    "gpu_layers": 99,
+    "vram_mb": 10707,
+    "free_ram_gb": 9.8
+  },
+  {
+    "label": "QwQ Q4 8k q4_0 L24",
+    "ctx": 8192,
+    "kv": "q4_0/q4_0",
+    "gpu_layers": 24,
+    "vram_mb": 12271,
+    "free_ram_gb": 1.1
+  }
+]

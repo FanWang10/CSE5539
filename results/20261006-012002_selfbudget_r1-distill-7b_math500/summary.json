@@ -1,0 +1,15 @@
+{
+  "config": {
+    "mode": "selfbudget",
+    "model": "r1-distill-7b",
+    "dataset": "math500",
+    "questions": 20,
+    "samples": 4,
+    "ablate": "full",
+    "probe_budget": 4096
+  },
+  "elapsed_seconds": 480.5,
+  "overall": {
+    "n": 0
+  }
+}

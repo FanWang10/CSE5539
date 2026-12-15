@@ -1,0 +1,42 @@
+{
+  "raw": {
+    "tokens": 4096,
+    "reasoning_chars": 11030,
+    "content_chars": 0,
+    "finish": "length",
+    "seconds": 79.0,
+    "prediction": null,
+    "content_tail": "",
+    "correct": false
+  },
+  "cot_boxed": {
+    "tokens": 4096,
+    "reasoning_chars": 11418,
+    "content_chars": 0,
+    "finish": "length",
+    "seconds": 79.2,
+    "prediction": null,
+    "content_tail": "",
+    "correct": false
+  },
+  "r1_cot": {
+    "tokens": 4096,
+    "reasoning_chars": 13521,
+    "content_chars": 0,
+    "finish": "length",
+    "seconds": 80.3,
+    "prediction": null,
+    "content_tail": "",
+    "correct": false
+  },
+  "commit": {
+    "tokens": null,
+    "reasoning_chars": 5336,
+    "content_chars": 0,
+    "finish": null,
+    "seconds": 34.8,
+    "prediction": null,
+    "content_tail": "",
+    "correct": false
+  }
+}

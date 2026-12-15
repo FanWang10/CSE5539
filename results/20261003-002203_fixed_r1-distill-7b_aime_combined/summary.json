@@ -1,0 +1,29 @@
+{
+  "config": {
+    "mode": "fixed",
+    "model": "r1-distill-7b",
+    "dataset": "aime_combined",
+    "questions": 120,
+    "samples": 4,
+    "ablate": "full",
+    "probe_budget": 4096
+  },
+  "elapsed_seconds": 19727.2,
+  "overall": {
+    "n": 120,
+    "errors": 0,
+    "accuracy": 0.39166666666666666,
+    "mean_traces": 1,
+    "mean_completion_tokens": 9527.916666666666,
+    "mean_tokens_per_trace": 9527.916666666666,
+    "mean_reasoning_tokens": 1020.8,
+    "mean_content_tokens": 8487.891666666666,
+    "mean_seconds": 164.24908333333335,
+    "answered_rate": 1,
+    "length_finish_rate": 0.11666666666666667,
+    "answer_cap_rate": 0.18333333333333332,
+    "early_stop_rate": null,
+    "correct_mean_tokens": 5745.765957446809,
+    "incorrect_mean_tokens": 11963
+  }
+}

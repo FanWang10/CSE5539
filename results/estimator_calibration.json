@@ -1,0 +1,23 @@
+{
+  "n_pairs": 38,
+  "grid": [
+    512,
+    1024,
+    2048,
+    4096,
+    8192
+  ],
+  "budget_weight": 0.3,
+  "auc_length": 0.2909090909090909,
+  "auc_neg_logprob": 0.7151515151515152,
+  "best": {
+    "alpha": 0.75,
+    "inv_len": true,
+    "inv_conf": true,
+    "score": 0.7923031455592106,
+    "accuracy": 0.868421052631579,
+    "tokens": 2078.5263157894738
+  },
+  "direction_established": false,
+  "note": "Fitted on probe/outcome pairs. A negative AUC means the raw feature direction is inverted, so invert_* should be True for it -- BUT only apply that if direction_established is true. Otherwise the fit is noise."
+}

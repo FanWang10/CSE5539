@@ -1,0 +1,32 @@
+{
+  "r1-distill-7b/math500": {
+    "n": 120,
+    "both": 94,
+    "only_tight": 8,
+    "only_loose": 9,
+    "neither": 9,
+    "tight": 128,
+    "loose": 512,
+    "moveable": 17
+  },
+  "r1-distill-7b-q6k/math500": {
+    "n": 120,
+    "both": 96,
+    "only_tight": 4,
+    "only_loose": 7,
+    "neither": 13,
+    "tight": 128,
+    "loose": 512,
+    "moveable": 11
+  },
+  "qwen3-4b/math500": {
+    "n": 120,
+    "both": 99,
+    "only_tight": 6,
+    "only_loose": 2,
+    "neither": 13,
+    "tight": 128,
+    "loose": 512,
+    "moveable": 8
+  }
+}

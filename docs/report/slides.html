@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中期汇报 · 思考预算的成本核算</title>
+<style>
+  :root{
+    --ink:#141414; --muted:#6b6b6b; --line:#e2e2e2;
+    --accent:#c0392b; --blue:#2c6fbb; --green:#2e7d52; --bg:#fbfbf9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",-apple-system,system-ui,sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  .deck{height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .slide{
+    display:none; width:min(1180px,94vw); height:min(760px,88vh);
+    padding:44px 56px; background:#fff; border:1px solid var(--line);
+    border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.06);
+    overflow-y:auto; position:relative;
+  }
+  .slide.active{display:flex;flex-direction:column}
+  h1{font-size:30px;line-height:1.25;letter-spacing:-.01em;margin-bottom:6px}
+  h2{font-size:25px;line-height:1.3;letter-spacing:-.01em;margin-bottom:18px}
+  h2 .num{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:10px}
+  h3{font-size:17px;margin:20px 0 8px;color:var(--ink)}
+  p{font-size:16.5px;margin-bottom:12px}
+  .sub{color:var(--muted);font-size:15px}
+  .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:14px}
+  ul{margin:0 0 12px 22px}
+  li{font-size:16.5px;margin-bottom:9px}
+  b,strong{font-weight:700}
+  em{font-style:normal;background:linear-gradient(transparent 62%,#ffe9a8 62%);padding:0 1px}
+  code{
+    font-family:"JetBrains Mono",Consolas,monospace;font-size:.9em;
+    background:#f4f4f1;padding:2px 6px;border-radius:4px;
+  }
+  .big{font-size:15px;font-family:"JetBrains Mono",Consolas,monospace;
+       background:#f7f7f4;border-left:3px solid var(--accent);padding:14px 18px;border-radius:0 6px 6px 0;margin:14px 0}
+  table{border-collapse:collapse;width:100%;font-size:14.6px;margin:10px 0 14px}
+  th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:7px 10px}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:none}
+  .hot{color:var(--accent);font-weight:700}
+  .ok{color:var(--green);font-weight:700}
+  figure{margin:8px 0 6px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center}
+  figure img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
+  figcaption{font-size:13.5px;color:var(--muted);margin-top:8px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  .callout{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:0 6px 6px 0;padding:13px 17px;background:#fafcff;font-size:15.5px;margin:12px 0}
+  .callout.warn{border-left-color:var(--accent);background:#fff8f7}
+  .footer{
+    position:absolute;left:56px;right:56px;bottom:16px;
+    display:flex;justify-content:space-between;font-size:12px;color:#a8a8a8;
+    border-top:1px solid var(--line);padding-top:9px;
+  }
+  .nav{position:fixed;right:22px;bottom:18px;font-size:12.5px;color:#9a9a9a;user-select:none}
+  .nav kbd{border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:#fff;font-family:inherit}
+  .progress{position:fixed;left:0;top:0;height:3px;background:var(--accent);transition:width .2s}
+  @media print{
+    .deck{display:block;height:auto}
+    .slide{display:flex!important;page-break-after:always;box-shadow:none;height:auto;margin:0 auto 10px}
+    .nav,.progress{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="bar"></div>
+<div class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide active">
+  <div class="kicker">中期汇报</div>
+  <h1>思考预算<span style="color:var(--accent)">移动</span>工作量，而不是<span style="color:var(--accent)">消除</span>它</h1>
+  <p class="sub" style="margin-top:14px;font-size:17px">
+    关于推理预算表的成本核算：一个噪声地板、一个搬运修正、一个判伪阈值，以及一个关于「超长思考是否真的有用」的测量
+  </p>
+  <div style="margin-top:auto;font-size:14.5px;color:var(--muted);line-height:2">
+    <div>论文草稿 94,600 字符 · 六大贡献 · 六个自动验证器</div>
+    <div>11,388 条逐题轨迹 · 80 个实验目录 · 两种引擎（llama.cpp / vLLM on OSC）</div>
+    <div>295 次提交 · 每个数字都可由脚本重算</div>
+  </div>
+  <div class="footer"><span>2026-10-31</span><span>1 / 14</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2><span class="num">01</span>问题：一个推理预算到底省了多少？</h2>
+  <p>整个「预算分配」文献的隐含逻辑是：<b>把思考 token 压下去 → 计算量降下来 → 成本降低</b>。</p>
+  <p>我们做了最直接的事：在多个模型上把思考预算从 64 扫到 4096，<b>逐个通道</b>记录它写了多少。</p>
+  <div class="callout warn">
+    <b>答案是：预算几乎不决定模型写多少，它只决定写到哪里。</b>
+  </div>
+  <table>
+    <tr><th>R1-Distill-7B</th><th>推理通道</th><th>答案通道</th><th>总量</th><th>λ = 答案/推理</th></tr>
+    <tr><td>无预算</td><td>3,039</td><td>331</td><td>3,378</td><td>0.11</td></tr>
+    <tr><td>B=128</td><td class="hot">127</td><td class="hot">2,009</td><td>2,148</td><td class="hot">15.8</td></tr>
+  </table>
+  <p class="sub">思考被砍了 96%，但答案通道涨了 6 倍——<b>释放出来的工作几乎全部搬进了答案里</b>。</p>
+  <div class="footer"><span>问题</span><span>2 / 14</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2><span class="num">02</span>核心公式：把「一个通道的节省」换算成「真实节省」</h2>
+  <div class="big">S_total = 1 − (1 − S_r) · (1 + λ₁) / (1 + λ₀)</div>
+  <p>其中 S_r 是声称的推理节省，λ₀ 是<b>预算前</b>的答案/推理比，λ₁ 是<b>预算后</b>的比。</p>
+  <h3>已验证，不是推导出来的纸面公式</h3>
+  <p>用它算我们自己的 7B/B=128 臂：<b>预测 0.376，直接实测 0.375</b>。三项一致到小数点后三位。</p>
+  <div class="two" style="margin-top:6px">
+    <div>
+      <h3>修正幅度</h3>
+      <table>
+        <tr><th>设定</th><th>声称</th><th>真实</th><th>高估</th></tr>
+        <tr><td>7B B=512</td><td>84%</td><td>32%</td><td>2.6×</td></tr>
+        <tr><td>7B B=256</td><td>92%</td><td>43%</td><td>2.1×</td></tr>
+        <tr><td>4B B=128</td><td>97%</td><td>13%</td><td>7.7×</td></tr>
+        <tr><td><b>4B B=64</b></td><td><b>98%</b></td><td><b>6%</b></td><td class="hot">15.4×</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>实测 λ 的范围</h3>
+      <p style="font-size:15.5px"><b>0.35 – 61.5</b>（预算臂），<b>0.10 – 0.15</b>（无预算）。</p>
+      <p class="sub" style="font-size:14.5px">最小值来自 27B——它的 cap 是<i>建议性</i>的，所以答案通道几乎不动。<b>修正量最大的地方，恰好是预算真正咬合的地方</b>——与「越紧越省」的直觉相反。</p>
+    </div>
+  </div>
+  <div class="footer"><span>搬运修正</span><span>3 / 14</span></div>
+</section>
+
+<!-- NEW -->
+<section class="slide">
+  <h2><span class="num">03b</span>修正后的节省，有多少是<span style="color:var(--accent)">真的</span>？</h2>
+  <figure>
+    <img src="figures/saving_ci.png" alt="token saving with 95% bootstrap intervals">
+    <figcaption>配对 bootstrap，10,000 次重采样（保留每题的「基线 / 受限」配对）。蓝 = 区间不含零，红 = 含零。</figcaption>
+  </figure>
+  <div class="callout warn">
+    <b>两个臂的 95% 区间包含<span style="color:var(--accent)">零</span>。</b>
+    Qwen3-4B 在 B=64：把「98% 的推理节省」修正之后是 <b>6.4%，区间 [−1.4%, 13.5%]</b>——
+    <b>在 n=120 下与「完全不省」无法区分。</b>
+  </div>
+  <p class="sub">这比「被高估了」更强：修正的终点不是一个更小的数字，而是<b>一个统计上不存在的节省</b>。</p>
+  <div class="footer"><span>节省量的不确定性</span><span>4 / 14</span></div>
+</section>
+
+
+<!-- 4 -->
+<section class="slide">
+  <h2><span class="num">03</span>把修正变成<span style="color:var(--accent)">判伪器</span></h2>
+  <p>设 S_total &gt; 0 并重排，得到一个<b>只依赖对方报的数</b>的不等式：</p>
+  <div class="big">λ₁ &lt; (1 + λ₀) / (1 − S_r) − 1</div>
+  <figure>
+    <img src="figures/threshold.png" alt="falsification threshold">
+    <figcaption>灰区 = 仍然算节省的组合。蓝线/红线 = 我们实测的 λ₁。</figcaption>
+  </figure>
+  <div class="callout warn">
+    <b>一个方法若报「砍了 50% 推理来省成本」，它就在断言 λ₁ &lt; 1.22。我们实测 21.5–61.5——高一个数量级以上。</b>
+    所以在这类文献实际使用的 cap 下，这个主张<b>是假的，不是保守的</b>。
+  </div>
+  <div class="footer"><span>判伪阈值</span><span>5 / 14</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2><span class="num">04</span>而且阈值<span style="color:var(--accent)">反转</span>了常识</h2>
+  <table>
+    <tr><th>声称的节省</th><th>能存活的最大 λ₁</th><th>我们实测的 λ₁</th><th>判定</th></tr>
+    <tr><td>25%</td><td>0.48</td><td>21.5</td><td class="hot">证伪</td></tr>
+    <tr><td><b>50%</b></td><td><b>1.22</b></td><td><b>21.5</b></td><td class="hot">证伪</td></tr>
+    <tr><td>90%</td><td>10.10</td><td>21.5</td><td class="hot">证伪</td></tr>
+    <tr><td>98%</td><td>54.50</td><td>61.5</td><td class="hot">证伪</td></tr>
+    <tr><td>99%</td><td>110.0</td><td>61.5</td><td class="ok">存活</td></tr>
+  </table>
+  <div class="callout">
+    <b>小的主张才是站不住的</b>——一个谦虚的「砍了一半」需要 λ₁ &lt; 1.22，被我们的数据直接证伪；
+    一个极端的「砍了 99%」需要 λ₁ &lt; 110，反而能活。<br>
+    <span class="sub">因为小数的固定比例，很容易被答案通道淹没。</span>
+  </div>
+  <p class="sub">这一条让审稿人可以<b>不拿对方的轨迹</b>就判断一篇论文的成本主张是否可能成立。</p>
+  <div class="footer"><span>判伪阈值</span><span>6 / 14</span></div>
+</section>
+
+<section class="slide">
+  <h2><span class="num">05b</span>我们审计了一张<span style="color:var(--accent)">已发表</span>的表</h2>
+  <p class="sub" style="margin-bottom:8px">Almohanna (2026)，L1-Exact 在 MATH-500 全部 500 题 × 16 seed × 4 预算 = <b>32,000</b> 条生成，
+  <b>同时报了推理长度和完整输出长度</b>——正是修正所需的那一对通道。</p>
+  <div class="two">
+    <div>
+      <table>
+        <tr><th>请求</th><th>推理</th><th>完整输出</th><th>答案</th><th>λ</th></tr>
+        <tr><td>512</td><td>356</td><td>400</td><td>44</td><td>0.124</td></tr>
+        <tr><td>1024</td><td>865</td><td>1,038</td><td>173</td><td>0.200</td></tr>
+        <tr><td>2048</td><td>1,773</td><td>2,040</td><td>267</td><td>0.151</td></tr>
+        <tr><td>3600</td><td>3,259</td><td>3,537</td><td>278</td><td><b>0.085</b></td></tr>
+      </table>
+      <p class="sub" style="font-size:13.5px">答案 = 完整输出 − 推理。λ 只有 <b>0.085–0.200</b>，小而稳定。</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">把修正式应用上去</h3>
+      <table>
+        <tr><th></th><th>值</th></tr>
+        <tr><td>声称的推理节省</td><td>89.1%</td></tr>
+        <tr><td>真实总量节省</td><td>88.7%</td></tr>
+        <tr><td><b>高估</b></td><td class="ok"><b>1.00×</b></td></tr>
+        <tr><td>我们公式预测</td><td>88.7% ✓</td></tr>
+      </table>
+      <p class="sub" style="font-size:13.5px">修正是<b>空操作</b>——而这是结果，不是没找到问题。</p>
+    </div>
+  </div>
+  <div class="callout warn" style="margin-top:10px">
+    <b>两个机制在同一基准族上差 <span style="color:var(--accent)">308 倍</span>：</b>
+    L1 的预算卡在<b>总输出</b>上（λ 0.085–0.200，高估 <b>1.00×</b>）；
+    我们的 4B B=64 卡在<b>只推理</b>上（λ <b>61.5</b>，高估 <b>15.4×</b>）。
+    <b>所以「预算省 X%」不是完整的主张——必须说它卡哪个通道。</b>
+  </div>
+  <div class="footer"><span>已发表表的审计</span><span>7 / 14</span></div>
+</section>
+
+
+<!-- 6 -->
+<section class="slide">
+  <h2><span class="num">05</span>聚合的节省，掩盖了逐题的<span style="color:var(--accent)">反转</span></h2>
+  <p>一题被 cap 之后更贵的条件，<b>没有自由参数</b>：</p>
+  <div class="big">答案增长量 &gt; 推理缩减量</div>
+  <figure>
+    <img src="figures/flip_rates.png" alt="flip rates by model and budget">
+    <figcaption>三个模型、两种引擎：17%–44% 的<b>单题</b>在被 cap 之后总花费更高。</figcaption>
+  </figure>
+  <p class="sub">论文表格里报的那个「净节省」，是<b>变便宜的和变贵的单题之和</b>——而被发表的正是这个和。</p>
+  <div class="footer"><span>逐题反转</span><span>8 / 14</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2><span class="num">06</span>一个案例比一个比率更有说服力</h2>
+  <figure>
+    <img src="figures/worst_case.png" alt="worst single question">
+    <figcaption>Qwen3-4B，第 351 题，64 token 的思考预算。</figcaption>
+  </figure>
+  <div class="callout warn">
+    cap 是 <b>64</b> token，实际轨迹 <b>12,340</b> token —— 是 cap 的 <b>193 倍</b>，
+    并且比<b>完全不给预算</b>时贵 <b>106%</b>。<br>
+    推理通道<b>严格服从</b>了 cap；答案通道把它释放的一切吸收了五倍回来。
+  </div>
+  <p class="sub">同一预算下，Qwen3-4B 的净节省是 6.4%，而 <b>43% 的题目变得更贵</b>——一个按题部署的方法在将近一半的题上是错的。</p>
+  <div class="footer"><span>逐题反转</span><span>9 / 14</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2><span class="num">07</span>「超长思考」真的更有用吗？</h2>
+  <figure>
+    <img src="figures/qwq_curve.png" alt="QwQ-32B budget curve">
+    <figcaption>QwQ-32B（32B），MATH500，n=120/点，单引擎，预算逐请求强制执行。</figcaption>
+  </figure>
+  <ul style="margin-top:4px">
+    <li>最差<b>不在最紧的预算，而在中间</b>（B=1024，60.0%）。B=128 反而高 11 分。</li>
+    <li><b>而且这个凹陷被加密网格证实了</b>：新加的 B=768 和 B=1536 都<b>更高</b>，配对检验
+      <code>b−c = −7</code> 和 <code>−9</code>，都超过分辨率 6。<b>不是一条倒霉的臂，是真的局部极小。</b></li>
+    <li>总量 2,907–4,344（跨度 33%），而推理通道涨 <b>29×</b>——cap 在选择「写到哪里」。</li>
+  </ul>
+  <p class="sub" style="font-size:13.5px;margin-top:6px">空心点 = B=1536 臂在 55 分钟上限时停在 117/120（3 道题的轨迹极长）。
+  准确率可用（配对检验只用共同题），但它的 token 均值<b>偏低</b>。</p>
+  <div class="footer"><span>超长思考</span><span>10 / 14</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <h2><span class="num">08</span>机制：<span style="color:var(--accent)">binding</span> 的 cap 会抹掉长度信号</h2>
+  <p>在预算臂内，推理长度与正确率的相关性塌缩到 ~0；无预算时是 <b>−0.36 到 −0.60</b>，错答要长 3–5 倍。</p>
+  <table>
+    <tr><th>QwQ-32B（vLLM）</th><th>128</th><th>512</th><th>1024</th><th>2048</th><th>4096</th><th>无预算</th></tr>
+    <tr><td>逃出 cap 的比例</td><td>0%</td><td>0%</td><td>3%</td><td>33%</td><td class="hot">69%</td><td>—</td></tr>
+    <tr><td>r(长度, 正确)</td><td>+0.02</td><td>−0.12</td><td>−0.13</td><td>−0.33</td><td class="hot">−0.41</td><td>−0.55</td></tr>
+  </table>
+  <div class="callout">
+    <b>所以机制不是「有 cap 就抹掉信号」，而是「binding 的 cap 才抹掉」。</b>
+    无预算状态可以从<b>上方</b>到达——把预算设到高于模型自然长度即可。
+    <span class="sub">（这个措辞是我们被自己的数据纠正后改的：原文说「每一个预算臂」，被 QwQ 的宽网格证伪。）</span>
+  </div>
+  <p class="sub">而且这是一个<b>臂内</b>主张：它不意味着准确率跨臂不变——QwQ 在完全 binding 的 B=128 上掉了 18 分。</p>
+  <div class="footer"><span>机制</span><span>11 / 14</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2><span class="num">09</span>另一个独立贡献：单样本表的<span style="color:var(--accent)">噪声地板</span></h2>
+  <p>几乎每一张预算表都是<b>每个格子一次采样、温度 &gt; 0</b>。我们量了这个做法的代价：</p>
+  <table>
+    <tr><th>量</th><th>值</th></tr>
+    <tr><td>单样本噪声地板（两个模型族 × 两个预算）</td><td><b>3.4–3.5%</b>，第四格 <b>6.2%</b></td></tr>
+    <tr><td>同一臂两次重跑（n=120）</td><td><b>1.7–3.3 点</b></td></tr>
+    <tr><td>我们实测的跨预算分歧</td><td>6.7–14.2%（<b>超过地板</b>，故非纯重采样）</td></tr>
+    <tr><td>噪声地板在臂内的长度依赖</td><td>短半 0.6% vs 长半 6.2%</td></tr>
+  </table>
+  <div class="callout warn">
+    <b>可操作的结论：一张每格单样本的预算表，无法分辨分配文献所声称量级的逐题效应。</b>
+    而报告它很便宜——同一 seed / cap / 温度下加一个自洽臂即可。
+  </div>
+  <div class="footer"><span>噪声地板</span><span>12 / 14</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <h2><span class="num">10</span>稳健性：我们<span style="color:var(--accent)">自己推翻</span>过的结论</h2>
+  <div class="two">
+    <div>
+      <h3>三个 seed（同一臂，各自对自己的无预算基线）</h3>
+      <table>
+        <tr><th>预算</th><th>7781</th><th>9109</th><th>1123</th></tr>
+        <tr><td>B=128</td><td>−0.8</td><td>−0.8</td><td class="hot">−3.3</td></tr>
+        <tr><td>B=256</td><td>−2.5</td><td>−2.5</td><td class="hot">−5.8</td></tr>
+        <tr><td>B=512</td><td>0.0</td><td>0.0</td><td class="hot">−1.7</td></tr>
+      </table>
+      <p class="sub" style="font-size:14.5px">前两个 seed 丢的题数<b>完全相同</b>，我们曾把这个写成「精确复制」。<b>第三个 seed 证明那是巧合。</b>
+      改成范围：代价 <b>1–7 题</b>。</p>
+      <p class="sub" style="font-size:14.5px">节省量也一样：三个 seed 差 <b>10.1 点</b>，我们曾读成 seed 效应；
+      <b>bootstrap 显示它的抽样 SD 是 6.2 点</b>，所以那个差距<b>就是重采样 120 道题的噪声</b>。
+      正确说法是中位数 ± 约 6 点，不是一个「40–50% 的范围」。</p>
+      <p class="sub" style="font-size:14.5px"><b>真正复制的是形状</b>：三个 seed 全部在 B=256 最低。</p>
+    </div>
+    <div>
+      <h3>温度（B=256，n=120）</h3>
+      <table>
+        <tr><th>T</th><th>准确率</th><th>推理/轨迹</th></tr>
+        <tr><td>0.3</td><td>84.17%</td><td>252</td></tr>
+        <tr><td>0.6</td><td>83.33%</td><td>251</td></tr>
+        <tr><td>0.9</td><td>86.67%</td><td>249</td></tr>
+      </table>
+      <p class="sub" style="font-size:14.5px">T=0.3 是 +1 题、T=0.9 是 +4 题，都在 2–4 题的噪声带内或边缘。</p>
+      <div class="callout" style="margin-top:10px;font-size:14.5px">
+        <b>更强的一条：</b>推理通道在温度 3 倍范围里只动 <b>249→252</b>。
+        <b>搬运是预算的性质，不是抽样的。</b>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>稳健性</span><span>13 / 14</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <h2><span class="num">11</span>诚实的短板 &amp; 下一步</h2>
+  <div class="two">
+    <div>
+      <h3>我们不声称的</h3>
+      <ul style="font-size:15.5px">
+        <li><b>搬运本身不是我们的发现</b>——Coupling Tax 已在准确率侧建立。我们是<b>成本侧</b>。</li>
+        <li><b>bootstrap 只覆盖题目抽样</b>，不覆盖重新采样模型——换一个温度抽样会改变每题 token 数，对着固定轨迹重采样看不到这一层。</li>
+        <li>QwQ 是单 seed、单基准，且跑在 vLLM 而其余跑在 llama.cpp。<b>但引擎差已量化</b>：同一模型 B=128 上
+      <b>λ 只差 1.03×</b>（22.25 vs 21.51）——<b>成本结果跨引擎稳</b>；而准确率差 7 题，<b>准确率结果不稳</b>。</li>
+        <li>凹陷的位置只被<b>夹在</b> B=512 与 2048 之间，没定位。</li>
+        <li>主要还是<b>测量</b>，不是方法。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>下一步（按性价比）</h3>
+      <ul style="font-size:15.5px">
+        <li><b>补测节省量的抽样变异性</b>——最可能被追问</li>
+        <li><b>QwQ 用 llama.cpp 复跑一点</b>，消掉跨引擎混用</li>
+        <li><b>加密 512–2048 网格</b>，定位凹陷（~2h OSC）</li>
+        <li><b>找一篇报了双通道的论文做逐条审计</b>——把判伪器落到具体论文</li>
+        <li>第二基准（AIME 目前只用于 headroom）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:14px">
+    <b>一句话总结：</b>思考预算不是一个成本旋钮，它是一个<b>通道分配旋钮</b>；
+    而按单一通道报出的节省，在最常见的预算下<b>可能是假的</b>——并且我们给出了判断它的不等式。
+  </div>
+  <div class="footer"><span>总结</span><span>14 / 14</span></div>
+</section>
+
+</div>
+
+<div class="nav"><kbd>←</kbd> <kbd>→</kbd> 翻页 · <kbd>P</kbd> 打印 / PDF</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0, bar = document.getElementById('bar');
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, k){ s.classList.toggle('active', k === i); });
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    slides[i].scrollTop = 0;
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); show(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home'){ show(0); }
+    else if (e.key === 'End'){ show(slides.length - 1); }
+    else if (e.key === 'p' || e.key === 'P'){ window.print(); }
+  });
+  document.addEventListener('click', function(e){
+    if (e.target.closest('a')) return;
+    show(e.clientX < window.innerWidth * 0.3 ? i - 1 : i + 1);
+  });
+  var start = parseInt((location.hash || '#1').slice(1), 10);
+  show(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>

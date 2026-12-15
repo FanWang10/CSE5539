@@ -1,0 +1,40 @@
+{
+  "model": "r1-distill-7b",
+  "dataset": "math500",
+  "paired_questions": 17,
+  "accuracy_ceiling": 0.9411764705882353,
+  "never_solved": [
+    "7"
+  ],
+  "cheapest_working_tokens": 1024.235294117647,
+  "arms": {
+    "greedy unbudgeted": {
+      "accuracy": 0.8235294117647058,
+      "tok_per_query": 1703.9411764705883
+    },
+    "fixed B=1024": {
+      "accuracy": 0.8823529411764706,
+      "tok_per_query": 1264.5294117647059
+    },
+    "fixed B=2048": {
+      "accuracy": 0.8235294117647058,
+      "tok_per_query": 1557.8823529411766
+    },
+    "fixed B=4096": {
+      "accuracy": 0.8235294117647058,
+      "tok_per_query": 1559.235294117647
+    },
+    "sc B=2048": {
+      "accuracy": 0.8823529411764706,
+      "tok_per_query": 6591.235294117647
+    },
+    "adaptive B=1024": {
+      "accuracy": 0.8235294117647058,
+      "tok_per_query": 4651.235294117647
+    },
+    "adaptive B=1024 (ath500)": {
+      "accuracy": 0.8823529411764706,
+      "tok_per_query": 1449.764705882353
+    }
+  }
+}

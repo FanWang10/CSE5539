@@ -1,0 +1,75 @@
+{
+  "model": "r1-distill-7b",
+  "dataset": "math500",
+  "published": 92.8,
+  "n_single_trace_records": 270,
+  "context_limit_cut": 3,
+  "answer_cap_cut": 40,
+  "zero_answer": 3,
+  "by_level": {
+    "1": {
+      "n": 54,
+      "accuracy": 0.9814814814814815
+    },
+    "2": {
+      "n": 54,
+      "accuracy": 0.8703703703703703
+    },
+    "3": {
+      "n": 54,
+      "accuracy": 0.9814814814814815
+    },
+    "4": {
+      "n": 54,
+      "accuracy": 0.6666666666666666
+    },
+    "5": {
+      "n": 54,
+      "accuracy": 0.46296296296296297
+    }
+  },
+  "by_budget": {
+    "-1": {
+      "n": 30,
+      "accuracy": 0.8
+    },
+    "1024": {
+      "n": 59,
+      "accuracy": 0.7796610169491526
+    },
+    "2048": {
+      "n": 150,
+      "accuracy": 0.7933333333333333
+    },
+    "4096": {
+      "n": 30,
+      "accuracy": 0.8
+    },
+    "512": {
+      "n": 1,
+      "accuracy": 1
+    }
+  },
+  "condition_differences": [
+    {
+      "aspect": "weight precision",
+      "ours": "Q4_K_M / Q3_K_L GGUF (4-bit-ish)",
+      "published": "unquantized bf16"
+    },
+    {
+      "aspect": "context window",
+      "ours": "16,384 tokens",
+      "published": "32,768 tokens"
+    },
+    {
+      "aspect": "sampling",
+      "ours": "one greedy trace",
+      "published": "64 responses per query, averaged"
+    },
+    {
+      "aspect": "quantization effect on math",
+      "ours": "documented to cost several points at 4-bit",
+      "published": "none"
+    }
+  ]
+}

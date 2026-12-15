@@ -1,0 +1,29 @@
+{
+  "config": {
+    "mode": "greedy",
+    "model": "r1-distill-7b",
+    "dataset": "aime_combined",
+    "questions": 120,
+    "samples": 4,
+    "ablate": "full",
+    "probe_budget": 4096
+  },
+  "elapsed_seconds": 22494.9,
+  "overall": {
+    "n": 120,
+    "errors": 0,
+    "accuracy": 0.44166666666666665,
+    "mean_traces": 1,
+    "mean_completion_tokens": 11008.316666666668,
+    "mean_tokens_per_trace": 11008.316666666668,
+    "mean_reasoning_tokens": 10566.908333333333,
+    "mean_content_tokens": 393.525,
+    "mean_seconds": 187.29466666666667,
+    "answered_rate": 0.6916666666666667,
+    "length_finish_rate": 0.325,
+    "answer_cap_rate": 0,
+    "early_stop_rate": null,
+    "correct_mean_tokens": 6408.867924528302,
+    "incorrect_mean_tokens": 14646.686567164179
+  }
+}

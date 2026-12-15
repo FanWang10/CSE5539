@@ -1,0 +1,57 @@
+[
+  {
+    "label": "7B f16 kv 8k",
+    "ctx": 8192,
+    "kv": "f16",
+    "vram_mb": 9463,
+    "free_ram_gb": 2.3,
+    "tok_per_s": 62.7,
+    "tokens": 180,
+    "finish": "stop",
+    "head": "  To solve \\(12 + 7\\), follow these steps:  1. **Add the units place:*"
+  },
+  {
+    "label": "7B f16 kv 12k",
+    "ctx": 12288,
+    "kv": "f16",
+    "vram_mb": 9707,
+    "free_ram_gb": 2.3,
+    "tok_per_s": 59.3,
+    "tokens": 180,
+    "finish": "stop",
+    "head": "  To solve \\(12 + 7\\), follow these steps:  1. **Add the units place:*"
+  },
+  {
+    "label": "7B f16 kv 16k",
+    "ctx": 16384,
+    "kv": "f16",
+    "vram_mb": 9947,
+    "free_ram_gb": 2.6,
+    "tok_per_s": 67.4,
+    "tokens": 180,
+    "finish": "stop",
+    "head": "  To solve \\(12 + 7\\), follow these steps:  1. **Add the units place:*"
+  },
+  {
+    "label": "7B f16 kv 20k",
+    "ctx": 20480,
+    "kv": "f16",
+    "vram_mb": 10183,
+    "free_ram_gb": 2.9,
+    "tok_per_s": 68.1,
+    "tokens": 180,
+    "finish": "stop",
+    "head": "  To solve \\(12 + 7\\), follow these steps:  1. **Add the units place:*"
+  },
+  {
+    "label": "7B f16 kv 32k",
+    "ctx": 32768,
+    "kv": "f16",
+    "vram_mb": 10903,
+    "free_ram_gb": 2.8,
+    "tok_per_s": 68.3,
+    "tokens": 180,
+    "finish": "stop",
+    "head": "  To solve \\(12 + 7\\), follow these steps:  1. **Add the units place:*"
+  }
+]

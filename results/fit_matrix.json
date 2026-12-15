@@ -1,0 +1,50 @@
+[
+  {
+    "label": "8B Q3_K_L 8k fp16",
+    "ctx": 8192,
+    "kv": "f16/f16",
+    "gpu_layers": 99,
+    "vram_mb": 10103,
+    "free_ram_gb": 6.3
+  },
+  {
+    "label": "8B Q3_K_L 16k fp16",
+    "ctx": 16384,
+    "kv": "f16/f16",
+    "gpu_layers": 99,
+    "vram_mb": 11355,
+    "free_ram_gb": 6.5
+  },
+  {
+    "label": "8B Q3_K_L 16k q8_0",
+    "ctx": 16384,
+    "kv": "q8_0/q8_0",
+    "gpu_layers": 99,
+    "vram_mb": 10222,
+    "free_ram_gb": 6.6
+  },
+  {
+    "label": "8B Q3_K_L 32k q8_0",
+    "ctx": 32768,
+    "kv": "q8_0/q8_0",
+    "gpu_layers": 99,
+    "vram_mb": 11533,
+    "free_ram_gb": 6.9
+  },
+  {
+    "label": "8B Q3_K_L 32k q4_0",
+    "ctx": 32768,
+    "kv": "q4_0/q4_0",
+    "gpu_layers": 99,
+    "vram_mb": 10324,
+    "free_ram_gb": 6.5
+  },
+  {
+    "label": "QwQ32B Q4 16k q4_0 L30",
+    "ctx": 16384,
+    "kv": "q4_0/q4_0",
+    "gpu_layers": 30,
+    "vram_mb": 12200,
+    "free_ram_gb": 1.7
+  }
+]

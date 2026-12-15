@@ -1,0 +1,45 @@
+{
+  "permutations": 20000,
+  "results": {
+    "pooled": {
+      "thinking length": {
+        "auc": 0.3871794871794872,
+        "p": 0.17459127043647818
+      },
+      "negated mean log-prob": {
+        "auc": 0.6235897435897436,
+        "p": 0.14024298785060746
+      }
+    },
+    "20260930-191532_adaptive_r1-distill-1.5b_math500": {
+      "thinking length": {
+        "auc": 0.3055555555555556,
+        "p": 0.43907804609769513
+      },
+      "negated mean log-prob": {
+        "auc": 0.4166666666666667,
+        "p": 0.759962001899905
+      }
+    },
+    "20260930-221132_adaptive_r1-distill-7b_math500": {
+      "thinking length": {
+        "auc": 0.2847222222222222,
+        "p": 0.11244437778111094
+      },
+      "negated mean log-prob": {
+        "auc": 0.7222222222222222,
+        "p": 0.10304484775761212
+      }
+    },
+    "20260930-234926_adaptive_r1-distill-7b_math500": {
+      "thinking length": {
+        "auc": 0.2391304347826087,
+        "p": 0.02679866006699665
+      },
+      "negated mean log-prob": {
+        "auc": 0.5403726708074534,
+        "p": 0.7740612969351532
+      }
+    }
+  }
+}

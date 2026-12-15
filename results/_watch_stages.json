@@ -1,0 +1,47 @@
+[
+  {
+    "label": "AIME combined B=1024 n=120 (7B)",
+    "kind": "dir",
+    "date": "20261003",
+    "time": "002203",
+    "expect": 120
+  },
+  {
+    "label": "AIME combined B=2048 n=120 (7B)",
+    "kind": "dir",
+    "date": "20261003",
+    "time": "055050",
+    "expect": 120
+  },
+  {
+    "label": "AIME combined unbudgeted n=120 (7B)",
+    "kind": "dir",
+    "date": "20261003",
+    "time": "105847",
+    "expect": 120
+  },
+  {
+    "label": "Qwen3-4B MATH500 3 budgets n=120",
+    "kind": "dir",
+    "date": "20261003",
+    "time": "171342",
+    "expect": 360
+  },
+  {
+    "label": "Qwen3-4B MATH500 unbudgeted n=120",
+    "kind": "anydir",
+    "date": "20261003",
+    "expect": 120,
+    "dataset": "math500",
+    "model": "qwen3-4b",
+    "optional": false},
+  {
+    "label": "Qwen3-4B AIME combined n=240",
+    "kind": "anydir",
+    "date": "20261003",
+    "expect": 240,
+    "dataset": "aime_combined",
+    "model": "qwen3-4b",
+    "optional": false}
+]
+

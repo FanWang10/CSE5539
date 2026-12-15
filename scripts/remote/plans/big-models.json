@@ -1,0 +1,56 @@
+[
+  {
+    "label": "qwq-32b MATH500 n=120 greedy (unbudgeted)",
+    "name": "greedy_qwq-32b_math500",
+    "mode": "greedy",
+    "model": "qwq-32b",
+    "dataset": "math500",
+    "limit": 120,
+    "extra": "--seed 7781 --max-tokens 32768 --answer-cap 40000 --timeout 2400"
+  },
+  {
+    "label": "qwq-32b MATH500 n=120 fixed B in {128,256,512,1024,2048,4096}",
+    "name": "fixed_qwq-32b_math500",
+    "mode": "fixed",
+    "model": "qwq-32b",
+    "dataset": "math500",
+    "limit": 120,
+    "extra": "--seed 7781 --budgets 128,256,512,1024,2048,4096 --max-tokens 32768 --answer-cap 40000 --timeout 2400"
+  },
+  {
+    "label": "qwen3.8-27b MATH500 n=120 greedy (unbudgeted)",
+    "name": "greedy_qwen3.8-27b_math500",
+    "mode": "greedy",
+    "model": "qwen3.8-27b",
+    "dataset": "math500",
+    "limit": 120,
+    "extra": "--seed 7781 --max-tokens 32768 --answer-cap 40000 --timeout 2400"
+  },
+  {
+    "label": "qwen3.8-27b MATH500 n=120 fixed B in {128,256,512,1024,2048,4096}",
+    "name": "fixed_qwen3.8-27b_math500",
+    "mode": "fixed",
+    "model": "qwen3.8-27b",
+    "dataset": "math500",
+    "limit": 120,
+    "extra": "--seed 7781 --budgets 128,256,512,1024,2048,4096 --max-tokens 32768 --answer-cap 40000 --timeout 2400"
+  },
+  {
+    "label": "qwq-32b AIME combined n=120 greedy (unbudgeted)",
+    "name": "greedy_qwq-32b_aime_combined",
+    "mode": "greedy",
+    "model": "qwq-32b",
+    "dataset": "aime_combined",
+    "limit": 0,
+    "extra": "--max-tokens 32768 --answer-cap 40000 --timeout 2400"
+  },
+  {
+    "label": "qwq-32b AIME combined n=120 fixed B in {1024,2048,4096}",
+    "name": "fixed_qwq-32b_aime_combined",
+    "mode": "fixed",
+    "model": "qwq-32b",
+    "dataset": "aime_combined",
+    "limit": 0,
+    "extra": "--budgets 1024,2048,4096 --max-tokens 32768 --answer-cap 40000 --timeout 2400"
+  }
+]

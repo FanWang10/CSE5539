@@ -1,0 +1,101 @@
+{
+  "files": {
+    "gsm8k_platinum.jsonl": {
+      "source_repo": "madrylab/gsm8k-platinum",
+      "source_path": "main/test-00000-of-00001.parquet",
+      "source_revision": "e762492455a1cf7967de89f05b6bef72fc713b66",
+      "url": "https://huggingface.co/datasets/madrylab/gsm8k-platinum/resolve/e762492455a1cf7967de89f05b6bef72fc713b66/main/test-00000-of-00001.parquet",
+      "rows": 1209,
+      "sha256": "a521bb2ec1b681d10f8e5b080384836f3b63eb5503e4e048c0e900ac5d33962f",
+      "schema": [
+        "id",
+        "question",
+        "answer",
+        "dataset",
+        "level",
+        "subject",
+        "source_repo",
+        "source_revision"
+      ]
+    },
+    "amc23.jsonl": {
+      "source_repo": "math-ai/amc23",
+      "source_path": "test-00000-of-00001.parquet",
+      "source_revision": "80815d37005feb82cd7f8fbc6901d5d3eff43057",
+      "url": "https://huggingface.co/datasets/math-ai/amc23/resolve/80815d37005feb82cd7f8fbc6901d5d3eff43057/test-00000-of-00001.parquet",
+      "rows": 40,
+      "sha256": "74e9ce755f6ab91ba13e1e166c05208f4b081b0036c042ee807e12ecc7d7f5a3",
+      "schema": [
+        "id",
+        "question",
+        "answer",
+        "dataset",
+        "level",
+        "subject",
+        "source_repo",
+        "source_revision"
+      ]
+    },
+    "aime2024.jsonl": {
+      "source_repo": "Maxwell-Jia/AIME_2024",
+      "source_path": "aime_2024_problems.parquet",
+      "source_revision": "8d88b2876a82a080e2f172cc9b25d0d9d2cb4792",
+      "url": "https://huggingface.co/datasets/Maxwell-Jia/AIME_2024/resolve/8d88b2876a82a080e2f172cc9b25d0d9d2cb4792/aime_2024_problems.parquet",
+      "rows": 30,
+      "sha256": "ae0570734b03a91f74fd79db3559ccd1d9b0935c0de2826af981a0c98f4f4e61",
+      "schema": [
+        "id",
+        "question",
+        "answer",
+        "dataset",
+        "level",
+        "subject",
+        "source_repo",
+        "source_revision"
+      ]
+    },
+    "aime_validation.jsonl": {
+      "source_repo": "AI-MO/aimo-validation-aime",
+      "source_path": "data/train-00000-of-00001.parquet",
+      "source_revision": "13f9e12f613e720c2a2b2f345dd04b998a29494d",
+      "url": "https://huggingface.co/datasets/AI-MO/aimo-validation-aime/resolve/13f9e12f613e720c2a2b2f345dd04b998a29494d/data/train-00000-of-00001.parquet",
+      "rows": 90,
+      "sha256": "9fcf1cce23fd2a194c6216f70fa65a59d233ae48cae1e05c3b85703e5bdb4123",
+      "schema": [
+        "id",
+        "question",
+        "answer",
+        "dataset",
+        "level",
+        "subject",
+        "source_repo",
+        "source_revision"
+      ]
+    },
+    "strategyqa.jsonl": {
+      "source_repo": "ChilleD/StrategyQA",
+      "source_path": "data/test-00000-of-00001-bae602f3ee37f4ca.parquet",
+      "source_revision": "705562638fe1d8ca6bb98c66fc8f94d45fda8c83",
+      "url": "https://huggingface.co/datasets/ChilleD/StrategyQA/resolve/705562638fe1d8ca6bb98c66fc8f94d45fda8c83/data/test-00000-of-00001-bae602f3ee37f4ca.parquet",
+      "rows": 687,
+      "sha256": "4be3bfdeb8ab0659d7d827cd78ab05031042ed10de0dce9ad0e72c9e261feb78",
+      "schema": [
+        "id",
+        "question",
+        "answer",
+        "dataset",
+        "level",
+        "subject",
+        "source_repo",
+        "source_revision"
+      ]
+    }
+  },
+  "prepared_at": "2026-09-30T18:27:31.538239+00:00",
+  "notes": [
+    "Normalized dataset ingestion for the proposal's benchmark suite.",
+    "level is the MATH difficulty tier where the source provides one; null otherwise.",
+    "aime2024 is the 30-problem 2024 AIME set; aime_validation is the 90-problem AIMO validation split covering 2022-2024, usable as a hard tail.",
+    "StrategyQA is boolean QA; answer is the string True or False."
+  ]
+}

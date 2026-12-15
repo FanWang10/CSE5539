@@ -1,0 +1,31 @@
+{
+  "model": "r1-distill-7b",
+  "dataset": "math500",
+  "run": "20260930-201839_fixed_r1-distill-7b_math500",
+  "budgets": [
+    1024,
+    2048,
+    4096
+  ],
+  "n_shared": 30,
+  "worse_with_more_thinking": [
+    {
+      "id": "318",
+      "level": 2,
+      "cheap_tokens": 1104,
+      "dear_tokens": 1879
+    }
+  ],
+  "better_with_more_thinking": [
+    {
+      "id": "336",
+      "level": 1,
+      "cheap_tokens": 2484,
+      "dear_tokens": 3780
+    }
+  ],
+  "stable_wrong": 5,
+  "stable_right": 23,
+  "wasted_tokens": 775,
+  "gained_tokens": 1296
+}

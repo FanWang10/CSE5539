@@ -1,0 +1,62 @@
+{
+  "config": {
+    "mode": "fixed",
+    "model": "r1-distill-7b",
+    "dataset": "math500",
+    "questions": 120,
+    "samples": 4,
+    "ablate": "full",
+    "probe_budget": 4096
+  },
+  "elapsed_seconds": 4024.5,
+  "overall": {
+    "n": 120,
+    "errors": 0,
+    "accuracy": 0.8666666666666667,
+    "mean_traces": 1,
+    "mean_completion_tokens": 1926.775,
+    "mean_tokens_per_trace": 1926.775,
+    "mean_reasoning_tokens": 251.575,
+    "mean_content_tokens": 1669.4,
+    "mean_seconds": 33.42191666666667,
+    "answered_rate": 1,
+    "length_finish_rate": 0.008333333333333333,
+    "answer_cap_rate": 0.025,
+    "early_stop_rate": null,
+    "correct_mean_tokens": 1573.5673076923076,
+    "incorrect_mean_tokens": 4222.625,
+    "by_level": {
+      "1": {
+        "n": 24,
+        "accuracy": 0.9583333333333334,
+        "mean_completion_tokens": 1121.5833333333333,
+        "mean_reasoning_tokens": 254.375
+      },
+      "2": {
+        "n": 24,
+        "accuracy": 0.9166666666666666,
+        "mean_completion_tokens": 629.6666666666666,
+        "mean_reasoning_tokens": 243.83333333333334
+      },
+      "3": {
+        "n": 24,
+        "accuracy": 0.9166666666666666,
+        "mean_completion_tokens": 1248.3333333333333,
+        "mean_reasoning_tokens": 248.04166666666666
+      },
+      "4": {
+        "n": 24,
+        "accuracy": 0.7916666666666666,
+        "mean_completion_tokens": 2010.875,
+        "mean_reasoning_tokens": 255.91666666666666
+      },
+      "5": {
+        "n": 24,
+        "accuracy": 0.75,
+        "mean_completion_tokens": 4623.416666666667,
+        "mean_reasoning_tokens": 255.70833333333334
+      }
+    }
+  },
+  "regraded": "2026-11-24 degree marks stripped (grading.normalize)"
+}

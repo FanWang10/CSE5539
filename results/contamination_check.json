@@ -1,0 +1,41 @@
+{
+  "conditions": "local run: Q4_K_M/Q3_K_L GGUF, 16,384-token context, one greedy trace, temperature 0.6; published: unquantized, 32,768-token budget, 64 responses per query averaged",
+  "comparisons": [
+    {
+      "model": "r1-distill-1.5b",
+      "dataset": "math500",
+      "published": 83.9,
+      "single_trace": {
+        "greedy B=-1": 85.0,
+        "fixed B=1024": 80.0,
+        "fixed B=4096": 85.0
+      },
+      "multi_trace": {
+        "sc B=2048": 80.0,
+        "adaptive B=mixed(1024)": 90.0
+      },
+      "best_single_pct": 85.0,
+      "gap": 1.0999999999999943,
+      "verdict": "at or ABOVE published - memorisation cannot be excluded on this comparison"
+    },
+    {
+      "model": "r1-distill-7b",
+      "dataset": "math500",
+      "published": 92.8,
+      "single_trace": {
+        "greedy B=-1": 80.0,
+        "fixed B=1024": 80.0,
+        "fixed B=2048": 80.0,
+        "fixed B=4096": 80.0,
+        "adaptive B=mixed(1024)": 76.7
+      },
+      "multi_trace": {
+        "sc B=2048": 83.3,
+        "adaptive B=mixed(1024)": 80.0
+      },
+      "best_single_pct": 80.0,
+      "gap": -12.799999999999997,
+      "verdict": "BELOW published - evidence AGAINST memorisation"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "mode": "fixed",
+  "model": "r1-distill-7b",
+  "dataset": "math500",
+  "started_at": "2026-10-01T15:28:04.019481+00:00",
+  "args": {
+    "model": "r1-distill-7b",
+    "dataset": "math500",
+    "limit": 120,
+    "budgets": "128,256,512",
+    "no_stratify": false,
+    "temperature": 0.6,
+    "max_tokens": 16384,
+    "answer_cap": 40000,
+    "timeout": 1800,
+    "seed": 7781,
+    "output": "C:\\Users\\WANGZ\\Documents\\GitHub\\CSE5539\\results\\20261001-152804_fixed_r1-distill-7b_math500",
+    "no_logprobs": false,
+    "system_prompt": null
+  },
+  "model_spec": {
+    "gguf": "unsloth/deepseek-r1-distill-qwen-7b-gguf/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf",
+    "family": "DeepSeek-R1-Distill-Qwen",
+    "params": "7B",
+    "role": "primary",
+    "ctx": "16384",
+    "kv": "f16",
+    "vram_mb": "9947",
+    "tok_per_s": "67.4",
+    "port": "1250",
+    "key": "r1-distill-7b",
+    "path": "C:\\Users\\WANGZ\\.lmstudio\\models\\unsloth\\deepseek-r1-distill-qwen-7b-gguf\\DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf"
+  },
+  "note": "Budget-floor sweep: extends the fixed grid below the allocator's 512 floor to locate the break-even point where accuracy actually degrades."
+}
